@@ -80,6 +80,7 @@ test_reset($opts);
 test_checksum($opts);
 test_checksum($opts, threads=>2);
 test_coverage($opts);
+test_depth_overlap($opts);
 
 print "\nNumber of tests:\n";
 printf "    total            .. %d\n", $$opts{nok}+$$opts{nfailed}+$$opts{nxfail}+$$opts{nxpass};
@@ -4258,4 +4259,14 @@ sub test_coverage
     test_cmd($opts, out=>"coverage/1.expected", cmd=>"$$opts{bin}/samtools coverage --reference $$opts{tmp}/sample.fa $$opts{tmp}/sample.cram");
     test_cmd($opts, out=>"coverage/1.expected", cmd=>"$$opts{bin}/samtools coverage $$opts{tmp}/sample_noref.cram");
     test_cmd($opts, out=>"coverage/3.expected", cmd=>"$$opts{bin}/samtools coverage --min-depth 2 -Q 8 -q 45 --reference $$opts{tmp}/sample.fa $$opts{tmp}/sample.cram");
+}
+
+# Overlap removal where the first read of the pair has gaps
+sub test_depth_overlap
+{
+    my ($opts, %args) = @_;
+
+    test_cmd($opts, out=>"depth/overlap.1.expected", cmd=>"$$opts{bin}/samtools depth -s $$opts{path}/depth/overlap.sam");
+    test_cmd($opts, out=>"depth/overlap.2.expected", cmd=>"$$opts{bin}/samtools depth -s -J $$opts{path}/depth/overlap.sam");
+    test_cmd($opts, out=>"depth/overlap.3.expected", cmd=>"$$opts{bin}/samtools depth -s -q 10 $$opts{path}/depth/overlap.sam");
 }
